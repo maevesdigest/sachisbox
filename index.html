@@ -1,0 +1,192 @@
+music-box/
+│
+├─ index.html
+├─ audio/
+│   └─ message.mp3
+└─ photos/
+   ├─ 1.jpg
+   ├─ 2.jpg
+   ├─ 3.jpg
+   ├─ 4.jpg
+
+<!DOCTYPE html><html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Music Box</title><style>
+
+/* =========================
+VELVET BACKGROUND
+========================= */
+
+body{
+margin:0;
+height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+background:
+radial-gradient(circle at 30% 20%, #5a0f1a, #0b0b0d 70%),
+repeating-linear-gradient(
+45deg,
+rgba(255,255,255,0.03) 0px,
+rgba(255,255,255,0.03) 2px,
+transparent 2px,
+transparent 6px
+);
+font-family:serif;
+color:white;
+}
+
+/* =========================
+MUSIC BOX CONTAINER
+========================= */
+
+.music-box{
+width:320px;
+padding:30px;
+border-radius:18px;
+background:#3a0810;
+
+box-shadow:
+inset 0 6px 12px rgba(0,0,0,0.8),
+inset 0 -3px 6px rgba(255,255,255,0.05),
+0 15px 40px rgba(0,0,0,0.7);
+
+text-align:center;
+}
+
+/* =========================
+PHOTO FRAME
+========================= */
+
+.photo-frame{
+width:100%;
+height:200px;
+overflow:hidden;
+border-radius:12px;
+margin-bottom:30px;
+
+box-shadow:
+inset 0 3px 6px rgba(0,0,0,0.8),
+0 8px 18px rgba(0,0,0,0.6);
+}
+
+.photo-frame img{
+width:100%;
+height:100%;
+object-fit:cover;
+}
+
+/* =========================
+CRANK
+========================= */
+
+.crank-container{
+display:flex;
+justify-content:center;
+align-items:center;
+}
+
+.crank{
+width:70px;
+height:70px;
+border-radius:50%;
+
+background:linear-gradient(
+145deg,
+#c9a55c,
+#8b6a2c
+);
+
+cursor:grab;
+
+box-shadow:
+0 4px 10px rgba(0,0,0,0.6),
+inset 0 2px 4px rgba(255,255,255,0.3);
+
+display:flex;
+justify-content:center;
+align-items:center;
+
+font-size:24px;
+user-select:none;
+}
+
+</style></head><body><div class="music-box"><div class="photo-frame">
+<img id="photo" src="photos/1.jpg">
+</div><div class="crank-container">
+<div id="crank" class="crank">↻</div>
+</div></div><audio id="audio" src="audio/message.mp3"></audio>
+
+<script>
+
+/* =========================
+SET YOUR PHOTOS HERE
+========================= */
+
+const photos = [
+"photos/1.jpg",
+"photos/2.jpg",
+"photos/3.jpg",
+"photos/4.jpg"
+]
+
+const audio = document.getElementById("audio")
+const crank = document.getElementById("crank")
+const photo = document.getElementById("photo")
+
+let lastMove = Date.now()
+let rotation = 0
+let photoIndex = 0
+
+/* =========================
+CRANK DRAG DETECTION
+========================= */
+
+crank.addEventListener("pointerdown", () => {
+crank.setPointerCapture(event.pointerId)
+})
+
+crank.addEventListener("pointermove", (e) => {
+
+if(e.buttons !== 1) return
+
+rotation += e.movementX
+
+crank.style.transform = "rotate(" + rotation + "deg)"
+
+lastMove = Date.now()
+
+if(audio.paused){
+audio.play()
+}
+
+/* change photo every rotation */
+
+if(Math.abs(rotation) % 120 < 5){
+
+photoIndex++
+if(photoIndex >= photos.length){
+photoIndex = 0
+}
+
+photo.src = photos[photoIndex]
+
+}
+
+})
+
+/* =========================
+PAUSE IF CRANK STOPS
+========================= */
+
+setInterval(()=>{
+
+if(Date.now() - lastMove > 300){
+audio.pause()
+}
+
+},100)
+
+</script></body>
+</html>
